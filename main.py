@@ -2,6 +2,11 @@
 """news-image-20261127 — the world's news of Friday 27 November 2026
 on a single broadsheet front page (1024x1024).
 
+Lead story: drone strike on Kuwait kills two Italian technicians; Iran
+denies any role. Plus Hong Kong's one-year mourning of the 168 Wang Fuk
+Court fire victims, the Cairo tanker fire (31 dead), Trump's new tariffs,
+Russian missiles on Kyiv, and Sinner out of the Australian Open.
+
 Stdlib only. No rendering happens here: the finished front page is
 stored in the repository as entry.png (rendered once, byte-identical
 every run) and this program simply copies it to the output location,

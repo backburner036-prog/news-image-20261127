@@ -10,12 +10,13 @@ bounty, $100 in USDC.
 
 ## The day, in six stories
 
-1. **Hong Kong inferno** — fire sweeps seven towers of Wang Fuk Court in Tai Po;
-   94 dead, 279 missing on the second day; three builders arrested.
-2. **Cairo tanker fire** — fuel tanker overturns on the ring road in Giza;
-   31 dead, 26 injured, 27 vehicles destroyed; driver detained.
-3. **Bangkok refinery blast** — explosion at the Bangchak plant injures nine,
-   three critically; all production units shut down.
+1. **Kuwait drone strike** — drones hit an air-defence station; two Italian
+   Rheinmetall technicians killed, two wounded; Italy and Kuwait blame Iran,
+   Tehran denies any role.
+2. **Hong Kong remembers** — one year after the Wang Fuk Court fire, residents
+   mourn the 168 dead; no official memorial was held.
+3. **Cairo tanker fire** — fuel tanker overturns on the ring road in Giza;
+   31 dead, 21 injured, 27 vehicles destroyed; driver detained.
 4. **Trump's new tariffs** — duties proposed on 14 trading partners;
    China 20%, rising to 40% if the trade truce lapses.
 5. **Kyiv under fire** — Russian ballistic missiles hit a shopping centre
@@ -42,7 +43,9 @@ pure-stdlib checks: PNG magic bytes, IHDR chunk, 1024×1024 dimensions, and
 
 Research notes: `news-image-20261127-research.md` in
 `~/workspace/makefun/20261127-news-image/` — Associated Press, Reuters, BBC,
-Al Jazeera, France 24, and the 27 November 2026 headline round-ups.
+CNN, Al Jazeera, France 24, and the 27 November 2026 headline round-ups.
+Round 2 (27 Nov ~07:15 WIB) re-verified every story live and corrected the
+round-1 lead: the Wang Fuk Court fire was 26 Nov 2025, not 2026.
 
 ---
 
