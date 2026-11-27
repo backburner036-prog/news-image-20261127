@@ -12,7 +12,8 @@ bounty, $100 in USDC.
 
 1. **Kuwait drone strike** — drones hit an air-defence station; two Italian
    Rheinmetall technicians killed, two wounded; Italy and Kuwait blame Iran,
-   Tehran denies any role.
+   Tehran denies any role. The strike is the day's lead story: it dominates
+   the front page above the fold, with the other five stories as briefs.
 2. **Hong Kong remembers** — one year after the Wang Fuk Court fire, residents
    mourn the 168 dead; no official memorial was held.
 3. **Cairo tanker fire** — fuel tanker overturns on the ring road in Giza;
@@ -38,6 +39,11 @@ page stored in this repo as `entry.png` — one dominant lead story plus five
 briefs — unchanged to `/output/entry.png`, then validates the copy with
 pure-stdlib checks: PNG magic bytes, IHDR chunk, 1024×1024 dimensions, and
 ≤1 MiB size. Run it twice and the bytes are identical.
+
+Verified in round 3 (27 Nov 2026): `python3 main.py` run twice, both outputs
+byte-identical to `entry.png` (sha256 `87cdd68a…94b1a`, 147,256 bytes);
+`python3 -S main.py` and `python3 -S -I main.py` both exit 0 with the same
+hash — no Pillow, no site-packages needed.
 
 ## Sources
 

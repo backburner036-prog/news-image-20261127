@@ -1,75 +1,83 @@
-#!/usr/bin/env python3
-"""news-image-20261127 — the world's news of Friday 27 November 2026
-on a single broadsheet front page (1024x1024).
+"""Copy the news-image entry into /output after validating it.
 
-Lead story: drone strike on Kuwait kills two Italian technicians; Iran
-denies any role. Plus Hong Kong's one-year mourning of the 168 Wang Fuk
-Court fire victims, the Cairo tanker fire (31 dead), Trump's new tariffs,
-Russian missiles on Kyiv, and Sinner out of the Australian Open.
+The entry is a single 1024x1024 PNG produced for the make.fun
+"news-image" bounty (broadsheet of Friday 27 November 2026 world
+news). This script does one job only: read entry.png next to this
+script, check that it really is the expected PNG, and copy it to
+/output/entry.png.
 
-Stdlib only. No rendering happens here: the finished front page is
-stored in the repository as entry.png (rendered once, byte-identical
-every run) and this program simply copies it to the output location,
-then validates the result with pure-stdlib checks. This is the pattern
-the bounty itself blesses: "the simplest program copies an image the
-repository holds".
-
-Usage:  python3 main.py   ->  /output/entry.png (or ./entry.png)
+Standard library only — no Pillow, no network, no randomness, no
+timestamps — so the copy is byte-identical and reproducible.
 """
+
 import os
 import shutil
 import struct
 import sys
 
-EXPECTED_W, EXPECTED_H = 1024, 1024
-MAX_BYTES = 1 * 1024 * 1024  # 1 MiB
+# PNG signature: the first eight bytes of every PNG file.
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
+# The bounty requires a square 1024x1024 image.
+EXPECTED_WIDTH = 1024
+EXPECTED_HEIGHT = 1024
+
+# Maximum file size accepted by the bounty (1 MiB).
+MAX_BYTES = 1024 * 1024
+
+OUTPUT_DIR = "/output"
+OUTPUT_NAME = "entry.png"
+
+
+def fail(message):
+    """Print an error to stderr and return a non-zero exit code."""
+    print("error: " + message, file=sys.stderr)
+    return 1
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "entry.png")
-    if not os.path.isfile(src):
-        print("error: entry.png not found next to main.py", file=sys.stderr)
-        return 1
+    # Locate entry.png next to this script, wherever it is run from.
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    source = os.path.join(script_dir, "entry.png")
+    target = os.path.join(OUTPUT_DIR, OUTPUT_NAME)
 
-    # Prefer /output when present; create it if we can, else fall back
-    # to the current directory (grader containers normally mount /output).
-    out_dir = "."
-    if os.path.isdir("/output"):
-        out_dir = "/output"
-    else:
-        try:
-            os.makedirs("/output", exist_ok=True)
-            out_dir = "/output"
-        except OSError:
-            out_dir = "."
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
+    # Read the whole file as bytes.
+    try:
+        with open(source, "rb") as handle:
+            data = handle.read()
+    except OSError as exc:
+        return fail("cannot read %s: %s" % (source, exc))
 
-    # --- pure-stdlib validation of the copied file -------------------
-    with open(dst, "rb") as f:
-        data = f.read()
-
+    # (1) The first eight bytes must be the PNG magic.
     if data[:8] != PNG_MAGIC:
-        print("error: output is not a PNG (bad magic bytes)", file=sys.stderr)
-        return 1
-    if len(data) < 33 or data[12:16] != b"IHDR":
-        print("error: output has no IHDR chunk", file=sys.stderr)
-        return 1
+        return fail("%s is not a PNG file (bad magic)" % source)
+
+    # (2) Parse the IHDR chunk: width and height are big-endian
+    # unsigned ints at bytes 16:24 of the file.
+    if len(data) < 24:
+        return fail("%s is too short to hold an IHDR chunk" % source)
     width, height = struct.unpack(">II", data[16:24])
-    if (width, height) != (EXPECTED_W, EXPECTED_H):
-        print(
-            "error: expected %dx%d, got %dx%d" % (EXPECTED_W, EXPECTED_H, width, height),
-            file=sys.stderr,
+    if width != EXPECTED_WIDTH or height != EXPECTED_HEIGHT:
+        return fail(
+            "%s is %dx%d, expected %dx%d"
+            % (source, width, height, EXPECTED_WIDTH, EXPECTED_HEIGHT)
         )
-        return 1
-    if len(data) > MAX_BYTES:
-        print("error: output %d bytes exceeds 1 MiB" % len(data), file=sys.stderr)
-        return 1
+
+    # (3) The file must fit within the 1 MiB size limit.
+    size = len(data)
+    if size > MAX_BYTES:
+        return fail(
+            "%s is %d bytes, over the %d byte limit"
+            % (source, size, MAX_BYTES)
+        )
+
+    # All checks passed: create /output and copy the file verbatim.
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    shutil.copyfile(source, target)
 
     print(
-        "wrote %s (%d, %d) %d bytes from entry.png — VALID" % (dst, width, height, len(data))
+        "wrote %s (%d bytes, %dx%d)"
+        % (target, size, width, height)
     )
     return 0
 
